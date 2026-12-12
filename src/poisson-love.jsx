@@ -111,7 +111,7 @@ function PoissonTab() {
         <p style={{fontSize:14,letterSpacing:".1em",color:"rgba(232,224,240,0.75)",textTransform:"uppercase",margin:"0 0 12px",fontFamily:SUB_FONT}}>
           Choose a Romantic Archetype
         </p>
-        <div style={{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:10}}>
+        <div className="grid-scenarios" style={{display:"grid",gap:10}}>
           {POISSON_SCENARIOS.map((s,i)=>(
             <button key={i} onClick={()=>pickScenario(i)} style={{
               background: scenario===i ? `${s.color}18` : "rgba(255,255,255,0.04)",
@@ -143,13 +143,13 @@ function PoissonTab() {
         <input type="range" min={0.1} max={8} step={0.1} value={lambda}
           onChange={e=>{setLambda(parseFloat(e.target.value));setScenario(null);}}
           style={{width:"100%",accentColor:"#ff6b9d",cursor:"pointer"}}/>
-        <div style={{display:"flex",justifyContent:"space-between",fontSize:13,color:"rgba(232,224,240,0.72)",marginTop:6,fontFamily:SUB_FONT}}>
-          <span>0.1 — extremely rare</span><span>8 — romantic avalanche</span>
+        <div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap",fontSize:13,color:"rgba(232,224,240,0.72)",marginTop:6,fontFamily:SUB_FONT}}>
+          <span>0.1 — extremely rare</span><span style={{marginLeft:"auto"}}>8 — romantic avalanche</span>
         </div>
       </div>
 
       {/* Stats */}
-      <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginBottom:28}}>
+      <div className="grid-stats" style={{display:"grid",gap:12,marginBottom:28}}>
         {[
           {label:"Mean (E[X])", value:mean.toFixed(2),      sub:"= λ",                    color:"#ff6b9d"},
           {label:"Variance",    value:variance.toFixed(2),  sub:"= λ (equidispersion)",   color:"#c084fc"},
@@ -177,7 +177,7 @@ function PoissonTab() {
             background: showCDF ? "rgba(192,132,252,0.2)" : "rgba(255,255,255,0.06)",
             border:`1px solid ${showCDF ? "#c084fc" : "rgba(255,255,255,0.15)"}`,
             borderRadius:20,padding:"6px 16px",color: showCDF ? "#c084fc" : "#e8e0f0",
-            fontFamily:"inherit",fontSize:15,cursor:"pointer",transition:"all .2s"
+            fontFamily:"inherit",fontSize:15,cursor:"pointer",transition:"all .2s",whiteSpace:"nowrap",flexShrink:0
           }}>{showCDF?"Showing CDF":"Show CDF"}</button>
         </div>
 
@@ -385,7 +385,7 @@ function LoveXYTab() {
       </div>
 
       {/* scenario picker */}
-      <div style={{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:10,marginBottom:24}}>
+      <div className="grid-scenarios" style={{display:"grid",gap:10,marginBottom:24}}>
         {LOVEXY_SCENARIOS.map((s,i)=>(
           <button key={i} onClick={()=>pickScenario(i)} style={{
             background: scenario===i ? `${s.color}18` : C.surface,
@@ -404,7 +404,7 @@ function LoveXYTab() {
 
       {/* sliders */}
       <div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:14,padding:"18px 22px",marginBottom:24}}>
-        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20}}>
+        <div className="grid-sliders" style={{display:"grid",gap:20}}>
           <div>
             <div style={{display:"flex",justifyContent:"space-between",marginBottom:10}}>
               <label style={{fontSize:15,color:C.muted,fontFamily:SUB_FONT}}>Base rate <em style={{color:C.pink}}>λ</em></label>
@@ -440,7 +440,7 @@ function LoveXYTab() {
       </div>
 
       {/* key numbers */}
-      <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10,marginBottom:24}}>
+      <div className="grid-stats" style={{display:"grid",gap:10,marginBottom:24}}>
         {[
           {l:"Effective λ",          v:effectiveLambda.toFixed(2), s:"after thinning",           c:C.teal},
           {l:"Quality multiplier",   v:`×${qualityMult.toFixed(1)}`, s:"signal per arrival",     c:C.blue},
@@ -585,7 +585,7 @@ function ChartPanel({data,maxPMF,mode,lambda,hovered,setHovered,showCDF,setShowC
           background: showCDF ? "rgba(192,132,252,.2)" : C.surface,
           border:`1px solid ${showCDF ? C.violet : C.border}`,
           borderRadius:20,padding:"5px 14px",color: showCDF ? C.violet : C.muted,
-          fontFamily:"inherit",fontSize:14,cursor:"pointer",transition:"all .2s"
+          fontFamily:"inherit",fontSize:14,cursor:"pointer",transition:"all .2s",whiteSpace:"nowrap",flexShrink:0
         }}>{showCDF?"Showing CDF":"Show CDF"}</button>
       </div>
 
@@ -701,6 +701,21 @@ export default function App() {
         input[type=range] { height:4px; }
         ::-webkit-scrollbar { width:6px; background:transparent; }
         ::-webkit-scrollbar-thumb { background:rgba(255,255,255,.12); border-radius:3px; }
+
+        .grid-scenarios { grid-template-columns: repeat(2, minmax(0,1fr)); }
+        .grid-sliders   { grid-template-columns: repeat(2, minmax(0,1fr)); }
+        .grid-stats     { grid-template-columns: repeat(3, minmax(0,1fr)); }
+
+        @media (max-width: 640px) {
+          .page { padding-left:14px !important; padding-right:14px !important; }
+          .grid-scenarios { grid-template-columns: 1fr; }
+          .grid-sliders   { grid-template-columns: 1fr; }
+          .grid-stats     { grid-template-columns: repeat(2, minmax(0,1fr)); }
+        }
+
+        @media (max-width: 360px) {
+          .grid-stats { grid-template-columns: 1fr; }
+        }
       `}</style>
 
       {/* starfield */}
@@ -719,7 +734,7 @@ export default function App() {
         ))}
       </div>
 
-      <div style={{position:"relative",zIndex:1,maxWidth:1000,margin:"0 auto",padding:"36px 24px 64px",
+      <div className="page" style={{position:"relative",zIndex:1,maxWidth:1000,margin:"0 auto",padding:"36px 24px 64px",
         opacity: ready?1:0, animation: ready?"fadeUp .7s ease both":"none"}}>
 
         {/* ── Header ── */}
